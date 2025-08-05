@@ -14,9 +14,9 @@ from langchain_groq import ChatGroq
 from pypfopt.efficient_frontier import EfficientFrontier
 from pypfopt import risk_models, expected_returns
 
-# -----------------------------------------------------------------------------
+
 # Configuration
-# -----------------------------------------------------------------------------
+
 load_dotenv()
 MODEL_NAME = os.getenv("MODEL_NAME", "qwen/qwen3-32b")
 FOLDER_PATH = 'Predicted_performance'
@@ -25,9 +25,9 @@ RISK_FREE_RATE = 0.03  # 3% annual
 # Initialize LLM
 llm = ChatGroq(model=MODEL_NAME)
 
-# -----------------------------------------------------------------------------
+
 # Data Loading
-# -----------------------------------------------------------------------------
+
 def load_returns():
     actual_dfs, pred_dfs = [], []
     for filename in sorted(os.listdir(FOLDER_PATH)):
@@ -67,18 +67,17 @@ def load_returns():
 
 actual_df, pred_df = load_returns()
 
-# -----------------------------------------------------------------------------
 # Compute Means & Covariances
-# -----------------------------------------------------------------------------
+
 mean_pred = expected_returns.mean_historical_return(pred_df)
 cov_pred  = risk_models.sample_cov(pred_df)
 
 mean_act  = expected_returns.mean_historical_return(actual_df)
 cov_act   = risk_models.sample_cov(actual_df)
 
-# -----------------------------------------------------------------------------
+
 # Unconstrained Max‑Sharpe Portfolios
-# -----------------------------------------------------------------------------
+
 ef_pred = EfficientFrontier(mean_pred, cov_pred)
 ef_act  = EfficientFrontier(mean_act,  cov_act)
 
@@ -99,9 +98,9 @@ ret_act, vol_act, sharpe_act = ef_act.portfolio_performance(
 print(f"Predicted Max Sharpe Ratio: {sharpe_pred:.4f}")
 print(f"Actual   Max Sharpe Ratio: {sharpe_act:.4f}")
 
-# -----------------------------------------------------------------------------
+
 # Risk‑Capacity‑Constrained Optimization
-# -----------------------------------------------------------------------------
+
 def optimize_for_risk_capacity(
     ef: EfficientFrontier,
     target_vol: float,
@@ -153,7 +152,6 @@ except Exception as e:
         f"could not achieve target volatility {risk_capacity*100:.2f}%: {e}"
     )
 
-# -----------------------------------------------------------------------------
-# (You can repeat the same risk‑capacity call for actual data by substituting
-# EfficientFrontier(mean_act, cov_act) instead of (mean_pred, cov_pred).)
-# -----------------------------------------------------------------------------
+# '''(You can repeat the same risk‑capacity call for actual data by substituting
+#  EfficientFrontier(mean_act, cov_act) instead of (mean_pred, cov_pred).)'''
+
